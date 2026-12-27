@@ -751,9 +751,8 @@ class Dataset:
         if split not in ["train", "val", "test"]:
             raise ValueError(f"The split named '{split}' is not available. "
                              f"Needs to be either 'train', 'val', or 'test'.")
-        indices = self.df.index[self.df[self.split_col] ==
-                                SPLIT_TO_NUM[split]].tolist()
-        return self[indices]
+        mask = self.df[self.split_col] == SPLIT_TO_NUM[split]
+        return self[mask.to_numpy().nonzero()[0].tolist()]
 
     def split(self) -> tuple[Dataset, Dataset, Dataset]:
         r"""Splits the dataset into training, validation and test splits."""
