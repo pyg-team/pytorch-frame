@@ -46,6 +46,24 @@ def test_shuffle():
     assert torch.equal(feat, perm)
 
 
+@pytest.mark.parametrize('index', [[3, 2, 1, 0], ['a', 'b', 'b', 'c']])
+def test_split_by_row_position(index):
+    df = pd.DataFrame(
+        {
+            'x': [10, 11, 12, 13],
+            'y': [20, 21, 22, 23],
+            'split': [0, 1, 0, 2],
+        }, index=index)
+    col_to_stype = {'x': torch_frame.numerical, 'y': torch_frame.numerical}
+    dataset = Dataset(df, col_to_stype, target_col='y',
+                      split_col='split').materialize()
+
+    for code, subset in enumerate(dataset.split()):
+        expected = df[df['split'] == code]
+        pd.testing.assert_frame_equal(subset.df, expected)
+        assert subset.tensor_frame == dataset.convert_to_tensor_frame(expected)
+
+
 def test_col_select():
     dataset = FakeDataset(num_rows=10)
 
